@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avengers Doomsday: Lodi Shokoy vs. Dr. Doom — Quantum Tunnel Survival</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ocean-neon: #00ffaa;
+      --quantum-green: #10b981;
+      --doom-emerald: #059669;
+      --abyss-dark: #030b09;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020806;
+      font-family: 'Rajdhani', sans-serif;
+      color: #ecfdf5;
+    }
+
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Fullscreen 3D Canvas */
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Animated Rainbow & Neon Ocean-Green Borders */
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .rainbow-border {
+      position: relative;
+      background: rgba(3, 18, 14, 0.84);
+      backdrop-filter: blur(12px);
+      border-radius: 1rem;
+      z-index: 10;
+    }
+
+    .rainbow-border::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 1.1rem;
+      padding: 2px;
+      background: linear-gradient(
+        120deg,
+        #00ffaa,
+        #00e5ff,
+        #a855f7,
+        #ec4899,
+        #f59e0b,
+        #10b981,
+        #00ffaa
+      );
+      background-size: 300% 300%;
+      animation: rainbowShift 5s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Glowing Interactive Hover Buttons */
+    .glow-btn {
+      background: linear-gradient(135deg, #00ffaa 0%, #06b6d4 50%, #3b82f6 100%);
+      background-size: 200% 200%;
+      color: #02130e;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      border-radius: 0.85rem;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 18px rgba(0, 255, 170, 0.45), inset 0 0 10px rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+    }
+
+    .glow-btn:hover {
+      background-position: 100% 0%;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 30px rgba(0, 255, 170, 0.85), 0 0 55px rgba(6, 182, 212, 0.55);
+    }
+
+    .glow-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .glow-btn-danger {
+      background: linear-gradient(135deg, #ef4444 0%, #a855f7 50%, #ec4899 100%);
+      background-size: 200% 200%;
+      color: #ffffff;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      border-radius: 0.85rem;
+      transition: all 0.25s ease;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.55);
+      cursor: pointer;
+    }
+
+    .glow-btn-danger:hover {
+      background-position: 100% 0%;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 32px rgba(236, 72, 153, 0.85);
+    }
+
+    /* Screen Shake & Damage Flash */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, 5px) rotate(-0.8deg); }
+      40% { transform: translate(8px, -5px) rotate(0.8deg); }
+      60% { transform: translate(-6px, -4px) rotate(-0.5deg); }
+      80% { transform: translate(6px, 4px) rotate(0.5deg); }
+    }
+
+    .shake-active {
+      animation: screenShake 0.38s ease-in-out;
+    }
+
+    #damage-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 45%, rgba(239, 68, 68, 0.72) 100%);
+      transition: opacity 0.15s ease-out;
+    }
+
+    #heal-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 50%, rgba(0, 255, 170, 0.5) 100%);
+      transition: opacity 0.2s ease-out;
+    }
+
+    /* Typing Cursor Pulse */
+    @keyframes cursorBlink {
+      0%, 100% { border-color: #00ffaa; background-color: rgba(0, 255, 170, 0.22); }
+      50% { border-color: #38bdf8; background-color: rgba(56, 189, 248, 0.08); }
+    }
+
+    .char-current {
+      border-bottom: 3px solid #00ffaa;
+      border-radius: 4px;
+      padding: 0 2px;
+      animation: cursorBlink 0.9s infinite;
+      color: #ffffff;
+      text-shadow: 0 0 12px #00ffaa;
+    }
+
+    .char-done {
+      color: #00ffaa;
+      text-shadow: 0 0 10px rgba(0, 255, 170, 0.7);
+    }
+
+    .char-pending {
+      color: rgba(209, 250, 229, 0.55);
+    }
+
+    /* Custom Scrollbar for Modal */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(3, 18, 14, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #00ffaa, #06b6d4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D WebGL Viewport -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Visual Feedback Overlays -->
+  <div id="damage-vignette"></div>
+  <div id="heal-vignette"></div>
+
+  <!-- Hidden Mobile/Desktop Input Capture so typing works anywhere & on touchscreens -->
+  <input
+    id="hidden-type-input"
+    type="text"
+    autocomplete="off"
+    autocorrect="off"
+    autocapitalize="off"
+    spellcheck="false"
+    aria-label="Type target phrase"
+    class="fixed opacity-0 pointer-events-none -z-10"
+  />
+
+  <!-- MAIN HUD LAYER -->
+  <div id="hud-layer" class="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-5">
+
+    <!-- TOP HUD BAR -->
+    <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 pointer-events-auto">
+
+      <!-- Left: Lodi Shokoy Health & Gems -->
+      <div class="rainbow-border px-4 py-3 flex flex-wrap items-center gap-4 shadow-2xl">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 flex items-center justify-center text-2xl shadow-lg shadow-emerald-500/40">
+            🐕‍🦺
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-widest text-emerald-300 font-bold">Lodi Shokoy (Space Dog)</div>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="w-36 sm:w-44 h-3.5 bg-emerald-950/90 rounded-full overflow-hidden border border-emerald-500/40 p-0.5">
+                <div id="health-bar-fill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 transition-all duration-300" style="width: 100%;"></div>
+              </div>
+              <span id="health-text" class="font-orbitron text-sm font-bold text-emerald-300">10 / 10</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="h-8 w-px bg-emerald-500/30 hidden sm:block"></div>
+
+        <!-- Cosmic Gems & Lifetime -->
+        <div class="flex items-center gap-4">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-semibold">Cosmic Gems</div>
+            <div class="font-orbitron text-base font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-cyan-300 to-purple-300">
+              💎 LVL <span id="gem-level-text">1</span> (<span id="gems-count-text">1</span>)
+            </div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">Lifetime Survival</div>
+            <div id="lifetime-text" class="font-orbitron text-base font-extrabold text-amber-300">00:00.0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Quantum Portal Progress ("Lagusan") -->
+      <div class="rainbow-border px-4 py-2.5 flex-1 max-w-xl mx-auto w-full shadow-2xl">
+        <div class="flex items-center justify-between text-xs font-bold tracking-wider uppercase mb-1">
+          <span class="text-emerald-300">🌀 Quantum Horror Tunnel — Stage <span id="stage-text">1</span></span>
+          <span class="text-cyan-300">Lagusan Portal: <span id="portal-progress-text">0%</span></span>
+        </div>
+        <div class="w-full h-3 bg-slate-950/90 rounded-full overflow-hidden border border-cyan-500/40 p-0.5">
+          <div id="portal-progress-fill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-fuchsia-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Right: Audio Controls & Story Info -->
+      <div class="rainbow-border px-3 py-2.5 flex items-center justify-end gap-2 shadow-2xl">
+        <button id="toggle-music-btn" class="px-3 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-800/80 border border-emerald-400/40 text-xs font-orbitron font-bold text-emerald-200 transition flex items-center gap-1.5 cursor-pointer" title="Toggle Avengers Doomsday Synth Score">
+          <span id="music-icon">🎵</span> <span class="hidden sm:inline">BGM</span>
+        </button>
+        <button id="toggle-voice-btn" class="px-3 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-800/80 border border-cyan-400/40 text-xs font-orbitron font-bold text-cyan-200 transition flex items-center gap-1.5 cursor-pointer" title="Toggle AI Character Voices">
+          <span id="voice-icon">🗣️</span> <span class="hidden sm:inline">AI Voice</span>
+        </button>
+        <button id="open-lore-btn" class="px-3 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-800/80 border border-purple-400/40 text-xs font-orbitron font-bold text-purple-200 transition cursor-pointer" title="Story & 10 Doom Powers">
+          📜 Lore
+        </button>
+      </div>
+    </div>
+
+    <!-- MIDDLE: DR. DOOM ATTACK ALERT BANNER -->
+    <div class="flex flex-col items-center justify-center my-auto pointer-events-none">
+      <div id="doom-alert-box" class="opacity-0 transform scale-90 transition-all duration-300 rainbow-border px-5 py-3 max-w-lg text-center shadow-2xl">
+        <div class="text-xs font-orbitron uppercase tracking-widest text-rose-400 font-bold">⚠️ DR. DOOM ULTIMATE MECHANISM TRIGGERED!</div>
+        <div id="doom-power-title" class="font-orbitron text-lg sm:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-fuchsia-300 to-amber-300 mt-0.5">
+          Latverian Sorcery Doom-Bolts
+        </div>
+        <div id="doom-power-desc" class="text-xs sm:text-sm text-emerald-100/90 mt-1">
+          -1 Life! Type accurately to swim out of Dr. Doom's trap!
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: TYPING CONSOLE & MOBILE QUICK-FOCUS -->
+    <div class="w-full max-w-3xl mx-auto pointer-events-auto">
+      <div id="typing-console" class="rainbow-border p-4 sm:p-5 shadow-2xl cursor-text" title="Click or tap anywhere here to type">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="text-xs font-orbitron uppercase tracking-wider text-emerald-300 font-bold">
+              Swim Command Console — Type Accurately to Swim!
+            </span>
+          </div>
+          <div class="text-xs font-semibold text-cyan-300">
+            Words Cleared: <span id="words-cleared-text" class="font-orbitron text-white">0</span> | Accuracy: <span id="accuracy-text" class="font-orbitron text-emerald-300">100%</span>
+          </div>
+        </div>
+
+        <!-- Target Phrase Display -->
+        <div id="target-phrase-display" class="font-mono-code text-xl sm:text-2xl md:text-3xl font-extrabold tracking-wide text-center py-3 px-3 rounded-xl bg-black/55 border border-emerald-500/30 break-words leading-relaxed">
+          LODI SHOKOY SWIM TO PORTAL
+        </div>
+
+        <!-- Live Feedback & Mobile Tap Input Trigger -->
+        <div class="mt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+          <div id="status-hint-text" class="text-emerald-200/90 font-medium text-center sm:text-left">
+            ✅ Tama = Swim Forward +1 Life & Gem Boost | ❌ Mali = -1 Life & Dr. Doom 10 Powers!
+          </div>
+          <button id="focus-keyboard-btn" class="glow-btn px-4 py-2 text-xs sm:hidden">
+            ⌨️ Tap to Type
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORY & START MODAL OVERLAY -->
+  <div id="story-modal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="story-modal-card" class="rainbow-border max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <span class="px-3 py-1 rounded-full text-xs font-orbitron font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+          🌌 AVENGERS DOOMSDAY × QUANTUM REALM
+        </span>
+        <button id="close-story-x" class="w-9 h-9 rounded-full bg-emerald-950/90 hover:bg-rose-600/80 text-emerald-200 hover:text-white font-bold transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <h1 class="font-orbitron text-2xl sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-cyan-300 to-fuchsia-400 leading-tight">
+        LODI SHOKOY vs. DR. DOOM
+      </h1>
+      <p class="text-sm sm:text-base text-cyan-200 font-semibold mt-1">
+        The Curse in Spaceship Down to Earth — Quantum Horror Time-Travel Tunnel
+      </p>
+
+      <div class="mt-4 space-y-3 text-sm sm:text-base text-emerald-50/90 leading-relaxed bg-black/45 p-4 rounded-xl border border-emerald-500/25">
+        <p>
+          🐕‍🦺 <strong>Ang Kwento:</strong> Pumasok si <span class="text-emerald-300 font-bold">Lodi Shokoy</span> (ang cosmic space dog mula sa <em>Curse in Spaceship Down to Earth</em>) sa loob ng higanteng puno na parang <em>Alice in Wonderland</em> at nahulog sa bangin patungo sa isang nakakakilabot na green apocalyptic <strong>Quantum Horror Time-Travel Tunnel</strong>!
+        </p>
+        <p>
+          🌀 <strong>Ang Misyon:</strong> Lumalangoy si Lodi Shokoy sa ilalim ng quantum portal habang hinahabol ni <span class="text-rose-400 font-bold">Dr. Doom</span>! Mag-type ng mga salita nang <strong>TAMA</strong> upang lumangoy palayo sa mga lumilipad na apocalyptic debris, mag-<strong>+1 Life</strong>, at palakasin ang kanyang Cosmic Gems patungo sa <strong>Lagusan (Exit Portal)</strong> upang ma-trap si Dr. Doom sa loob ng portal!
+        </p>
+        <p>
+          ☠️ <strong>Babala:</strong> Bawat <strong>MALING</strong> letra ay <span class="text-rose-400 font-bold">-1 Life</span> at gagamitin ni Dr. Doom ang isa sa kanyang <strong>10 Super Ultimate Mechanism Powers</strong>—kasama ang nakamamatay na <em>Gayumang Pampatay</em>!
+        </p>
+      </div>
+
+      <!-- 10 Powers Preview Accordion / Grid -->
+      <div class="mt-4">
+        <div class="text-xs font-orbitron uppercase tracking-wider text-amber-300 font-bold mb-2">
+          ⚡ Dr. Doom's 10 Super Ultimate Mechanism Powers:
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-emerald-100/85">
+          <div class="bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">1. Latverian Sorcery Doom-Bolts</div>
+          <div class="bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">2. Time-Platform Chrono-Lock</div>
+          <div class="bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">3. Molecular Expander Field</div>
+          <div class="bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">4. Crimson Bands of Cyttorak</div>
+          <div class="bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">5. Ovoid Mind-Transfer Shockwave</div>
+          <div class="bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">6. Cosmic Power Siphon Drain</div>
+          <div class="bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">7. Doombot Swarm Barrage</div>
+          <div class="bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">8. Technopathic Gravity Crush</div>
+          <div class="bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">9. Darkhold Reality Fracture</div>
+          <div class="bg-rose-950/70 px-2.5 py-1.5 rounded-lg border border-rose-500/40 text-rose-200 font-semibold">10. Gayumang Pampatay Doom-Plague</div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-xs italic text-cyan-300 font-semibold">
+          "May the Force be with you — Star Wars Realms of Patriots"
+        </div>
+        <button id="start-game-btn" class="glow-btn w-full sm:w-auto px-7 py-3.5 text-sm sm:text-base">
+          🚀 SWIM & SURVIVE NOW!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER / VICTORY STAGE MODAL -->
+  <div id="end-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rainbow-border max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl">
+      <div id="end-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-orbitron font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40 mb-3">
+        QUANTUM FATE SEALED
+      </div>
+      <h2 id="end-title" class="font-orbitron text-2xl sm:text-3xl font-black text-rose-400">
+        GAME OVER — DR. DOOM WINS
+      </h2>
+      <p id="end-story-text" class="text-sm sm:text-base text-emerald-100/90 mt-3 leading-relaxed">
+        Naubos ang buhay ni Lodi Shokoy! Nakatakas si Dr. Doom sa quantum portal at sinakop ang mundo gamit ang Gayumang Pampatay.
+      </p>
+
+      <!-- Run Stats -->
+      <div class="grid grid-cols-3 gap-2.5 my-5 bg-black/50 p-3.5 rounded-xl border border-emerald-500/25">
+        <div>
+          <div class="text-[11px] uppercase text-cyan-300">Stage Reached</div>
+          <div id="final-stage" class="font-orbitron text-lg font-extrabold text-white">1</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase text-emerald-300">Words Typed</div>
+          <div id="final-words" class="font-orbitron text-lg font-extrabold text-emerald-300">0</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase text-amber-300">Lifetime</div>
+          <div id="final-lifetime" class="font-orbitron text-lg font-extrabold text-amber-300">00:00</div>
+        </div>
+      </div>
+
+      <div class="text-xs italic text-cyan-300 mb-5">
+        "May the Force be with you by Star Wars Realms of Patriots"
+      </div>
+
+      <button id="restart-game-btn" class="glow-btn w-full py-3.5 text-base">
+        🔄 MAGLARO MULI (SWIM AGAIN)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * AVENGERS DOOMSDAY: LODI SHOKOY VS. DR. DOOM
+     * 3D Quantum Horror Time-Travel Tunnel Typing Survival Game
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. GAME DATA: DR. DOOM'S 10 SUPER ULTIMATE MECHANISM POWERS & PHRASE DECKS
+    // -------------------------------------------------------------------------
+    const DOOM_POWERS = [
+      {
+        name: "1. Latverian Sorcery Doom-Bolts",
+        desc: "Nagpakawala si Dr. Doom ng kidlat na mahika mula sa Latveria! -1 Life!",
+        color: 0x00ff66,
+        voice: "Latverian Sorcery Doom Bolts! Feel the wrath of Doom!"
+      },
+      {
+        name: "2. Time-Platform Chrono-Lock",
+        desc: "Pinabagal ni Dr. Doom ang oras sa Quantum Tunnel! -1 Life!",
+        color: 0x38bdf8,
+        voice: "Time Platform Chrono Lock! Time belongs to Doom!"
+      },
+      {
+        name: "3. Molecular Expander Field",
+        desc: "Pinalaki ni Dr. Doom ang gravity spheres sa paligid ni Lodi Shokoy! -1 Life!",
+        color: 0xa855f7,
+        voice: "Molecular Expander Field! You cannot swim past my gravity!"
+      },
+      {
+        name: "4. Crimson Bands of Cyttorak",
+        desc: "Iginapos ng pulang kadena ng mahika ang mga paa ni Lodi Shokoy! -1 Life!",
+        color: 0xef4444,
+        voice: "Crimson Bands of Cyttorak! Struggling is useless, space dog!"
+      },
+      {
+        name: "5. Ovoid Mind-Transfer Shockwave",
+        desc: "Yumanig ang isip ni Lodi Shokoy sa psychic shockwave ni Dr. Doom! -1 Life!",
+        color: 0xf472b6,
+        voice: "Ovoid Mind Transfer Shockwave! Your mind fractures!"
+      },
+      {
+        name: "6. Cosmic Power Siphon Drain",
+        desc: "Hinihigop ni Dr. Doom ang enerhiya ng Cosmic Gems ni Lodi Shokoy! -1 Life!",
+        color: 0xfacc15,
+        voice: "Cosmic Power Siphon! Your precious gems will feed Doom!"
+      },
+      {
+        name: "7. Doombot Swarm Barrage",
+        desc: "Sumugod ang mga lumilipad na Doombot drones sa quantum tunnel! -1 Life!",
+        color: 0x94a3b8,
+        voice: "Doombot Swarm Barrage! Destroy the intruder!"
+      },
+      {
+        name: "8. Technopathic Gravity Crush",
+        desc: "Ibinagsak ni Dr. Doom ang mga naglalakihang apocalyptic debris! -1 Life!",
+        color: 0xf97316,
+        voice: "Technopathic Gravity Crush! Be buried in the ruins!"
+      },
+      {
+        name: "9. Darkhold Reality Fracture",
+        desc: "Nabasag ang dimensyon ng quantum realm dahil sa Darkhold! -1 Life!",
+        color: 0xc084fc,
+        voice: "Darkhold Reality Fracture! Reality bends to my will!"
+      },
+      {
+        name: "10. Gayumang Pampatay: Apocalyptic Doom-Plague",
+        desc: "PINAKAMALAKAS NA SUMPA! Nagkalat ang nakamamatay na Gayumang Pampatay sa tunnel! -1 Life!",
+        color: 0xbe123c,
+        voice: "Gayumang Pampatay! Apocalyptic Doom Plague! None shall survive!"
+      }
+    ];
+
+    // Stage-based Tagalog-English Sci-Fi & Avengers Doomsday Survival Phrases
+    const STAGE_PHRASES = [
+      // Stage 1: Entering the Alice-in-Wonderland Tree Tunnel
+      [
+        "LODI SHOKOY SWIM FAST",
+        "QUANTUM TUNNEL ESCAPE",
+        "ALICE TREE ABYSS PORTAL",
+        "CURSE IN SPACESHIP",
+        "COSMIC GEMS POWER UP",
+        "AVENGERS DOOMSDAY"
+      ],
+      // Stage 2: Dodging Flying Apocalyptic Debris
+      [
+        "LANGOY LODI SA LAGUSAN",
+        "IWASAN ANG DEBRIS NG DOOM",
+        "ANT MAN QUANTUM REALM",
+        "DOWN TO EARTH SPACE DOG",
+        "SHIELD AGAINST DR DOOM",
+        "LIFETIME SURVIVAL BOOST"
+      ],
+      // Stage 3: Countering Dr. Doom's 10 Mechanisms
+      [
+        "BREAK THE CRIMSON BANDS",
+        "DEFLECT DOOMBOT BARRAGE",
+        "IMMUNE TO GAYUMANG PAMPATAY",
+        "TRAPPED IN THE QUANTUM GATE",
+        "STAR WARS REALMS OF PATRIOTS",
+        "MAY THE FORCE BE WITH YOU"
+      ],
+      // Stage 4+: Extreme Apocalyptic Time-Travel Showdown
+      [
+        "LAGPASAN ANG PINTO NG LAGUSAN",
+        "MAIIWAN SI DR DOOM SA PORTAL",
+        "ETERNAL COSMIC GEM OVERDRIVE",
+        "SURVIVE THE APOCALYPTIC TUNNEL",
+        "VICTORY FOR LODI SHOKOY HERO",
+        "DOOMSDAY DEFEATED FOREVER"
+      ]
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. GAME STATE & DOM REFERENCES
+    // -------------------------------------------------------------------------
+    const state = {
+      isPlaying: false,
+      isGameOver: false,
+      health: 10,
+      maxHealth: 12,
+      stage: 1,
+      gemLevel: 1,
+      gemsCount: 1,
+      wordsCleared: 0,
+      stageWordsCleared: 0,
+      wordsPerStage: 5,
+      totalKeystrokes: 0,
+      correctKeystrokes: 0,
+      lifetimeSeconds: 0,
+      currentPhrase: "",
+      typedIndex: 0,
+      swimBoostTimer: 0,
+      hitFlashTimer: 0,
+      portalProgress: 0,
+      musicEnabled: true,
+      voiceEnabled: true,
+      lastTime: performance.now()
+    };
+
+    const dom = {
+      canvas: document.getElementById("game-canvas"),
+      hiddenInput: document.getElementById("hidden-type-input"),
+      healthBarFill: document.getElementById("health-bar-fill"),
+      healthText: document.getElementById("health-text"),
+      gemLevelText: document.getElementById("gem-level-text"),
+      gemsCountText: document.getElementById("gems-count-text"),
+      lifetimeText: document.getElementById("lifetime-text"),
+      stageText: document.getElementById("stage-text"),
+      portalProgressText: document.getElementById("portal-progress-text"),
+      portalProgressFill: document.getElementById("portal-progress-fill"),
+      targetPhraseDisplay: document.getElementById("target-phrase-display"),
+      wordsClearedText: document.getElementById("words-cleared-text"),
+      accuracyText: document.getElementById("accuracy-text"),
+      statusHintText: document.getElementById("status-hint-text"),
+      doomAlertBox: document.getElementById("doom-alert-box"),
+      doomPowerTitle: document.getElementById("doom-power-title"),
+      doomPowerDesc: document.getElementById("doom-power-desc"),
+      damageVignette: document.getElementById("damage-vignette"),
+      healVignette: document.getElementById("heal-vignette"),
+      storyModal: document.getElementById("story-modal"),
+      storyModalCard: document.getElementById("story-modal-card"),
+      endModal: document.getElementById("end-modal"),
+      endBadge: document.getElementById("end-badge"),
+      endTitle: document.getElementById("end-title"),
+      endStoryText: document.getElementById("end-story-text"),
+      finalStage: document.getElementById("final-stage"),
+      finalWords: document.getElementById("final-words"),
+      finalLifetime: document.getElementById("final-lifetime"),
+      toggleMusicBtn: document.getElementById("toggle-music-btn"),
+      toggleVoiceBtn: document.getElementById("toggle-voice-btn"),
+      musicIcon: document.getElementById("music-icon"),
+      voiceIcon: document.getElementById("voice-icon")
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. PROCEDURAL WEB AUDIO API ENGINE (BGM + SOUND EFFECTS)
+    // -------------------------------------------------------------------------
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.bgmInterval = null;
+        this.step = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      startBGM() {
+        this.init();
+        if (this.bgmInterval) return;
+
+        // Epic "Avengers Doomsday" dark heroic synth pulse pattern (D minor / Phrygian)
+        const bassNotes = [73.42, 73.42, 87.31, 73.42, 110.0, 103.83, 87.31, 65.41]; // D2, F2, A2, Ab2, F2, C2
+        const leadNotes = [293.66, 349.23, 440.0, 415.30, 349.23, 523.25, 440.0, 329.63];
+
+        this.bgmInterval = setInterval(() => {
+          if (!state.musicEnabled || !this.ctx || this.ctx.state !== "running") return;
+
+          const now = this.ctx.currentTime;
+          const idx = this.step % bassNotes.length;
+
+          // Deep Brass/Sub Bass Pulse
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(bassNotes[idx], now);
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(240, now);
+          filter.frequency.exponentialRampToValueAtTime(90, now + 0.35);
+
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.4);
+
+          // Heroic Quantum Arpeggio every 2nd beat
+          if (this.step % 2 === 0) {
+            const leadOsc = this.ctx.createOscillator();
+            const leadGain = this.ctx.createGain();
+            leadOsc.type = "triangle";
+            leadOsc.frequency.setValueAtTime(leadNotes[idx], now);
+            leadGain.gain.setValueAtTime(0.045, now);
+            leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            leadOsc.connect(leadGain);
+            leadGain.connect(this.ctx.destination);
+            leadOsc.start(now);
+            leadOsc.stop(now + 0.35);
+          }
+
+          this.step++;
+        }, 360);
+      }
+
+      playKeyClick() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(680 + Math.random() * 140, now);
+        osc.frequency.exponentialRampToValueAtTime(1100, now + 0.05);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      }
+
+      playSwimBoost() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Rising Cosmic Gem Arpeggio + Water/Quantum Whoosh
+        const freqs = [523.25, 659.25, 783.99, 1046.5];
+        freqs.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + i * 0.05);
+          gain.gain.setValueAtTime(0.11, now + i * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.28);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.05);
+          osc.stop(now + i * 0.05 + 0.3);
+        });
+      }
+
+      playDoomHit() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Menacing Laser/Explosion Blast
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.42);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      }
+
+      playPortalLevelUp() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const chord = [440, 554.37, 659.25, 880, 1108.73];
+        chord.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + idx * 0.07);
+          gain.gain.setValueAtTime(0.12, now + idx * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.55);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.6);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // -------------------------------------------------------------------------
+    // 4. WEB SPEECH API AI CHARACTER VOICES (LODI SHOKOY & DR. DOOM)
+    // -------------------------------------------------------------------------
+    function speakAI(text, role = "hero") {
+      if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+
+        if (role === "doom") {
+          utter.pitch = 0.62;
+          utter.rate = 0.96;
+          utter.volume = 0.95;
+          const deepVoice = voices.find(v => /Daniel|Alex|Google UK English Male|Microsoft David/i.test(v.name));
+          if (deepVoice) utter.voice = deepVoice;
+        } else {
+          utter.pitch = 1.18;
+          utter.rate = 1.08;
+          utter.volume = 0.9;
+          const heroVoice = voices.find(v => /Google US English|Samantha|Zira|Aria/i.test(v.name));
+          if (heroVoice) utter.voice = heroVoice;
+        }
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Fallback silently if speech synthesis is blocked by browser policy
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. THREE.JS 3D QUANTUM TUNNEL, LODI SHOKOY & DR. DOOM ENGINE
+    // -------------------------------------------------------------------------
+    let scene, camera, renderer;
+    let tunnelRings = [];
+    let debrisObjects = [];
+    let treeRoots = [];
+    let lodiGroup, lodiTail, lodiFinLeft, lodiFinRight, lodiGemsGroup;
+    let doomGroup, doomLeftHand, doomRightHand, doomBeamMesh;
+    let exitPortalGroup, portalTorus, portalCore;
+    let doomAttackTimer = 0;
+
+    function initThreeJS() {
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x031a12, 0.022);
+
+      camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 250);
+      camera.position.set(0, 1.3, 6.5);
+
+      renderer = new THREE.WebGLRenderer({
+        canvas: dom.canvas,
+        antialias: true,
+        powerPreference: "high-performance"
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+
+      // Dramatic Quantum Lighting
+      const ambientLight = new THREE.AmbientLight(0x10b981, 0.85);
+      scene.add(ambientLight);
+
+      const heroPointLight = new THREE.PointLight(0x00ffaa, 2.6, 28);
+      heroPointLight.position.set(0, 2, 2);
+      scene.add(heroPointLight);
+
+      const doomBackLight = new THREE.PointLight(0xef4444, 2.2, 35);
+      doomBackLight.position.set(0, 3, -18);
+      scene.add(doomBackLight);
+
+      const portalLight = new THREE.PointLight(0x38bdf8, 3.5, 65);
+      portalLight.position.set(0, 0, -55);
+      scene.add(portalLight);
+
+      buildQuantumTunnel();
+      buildAliceTreeRoots();
+      buildApocalypticDebris();
+      buildLodiShokoy();
+      buildDrDoom();
+      buildExitPortal();
+
+      window.addEventListener("resize", onWindowResize);
+    }
+
+    function buildQuantumTunnel() {
+      const ringCount = 38;
+      const ringSpacing = 3.2;
+
+      for (let i = 0; i < ringCount; i++) {
+        const z = -i * ringSpacing + 10;
+        const radius = 6.2 + Math.sin(i * 0.45) * 0.55;
+        const geo = new THREE.TorusGeometry(radius, 0.14, 12, 36);
+
+        // Alternating Green Apocalyptic Quantum Neon colors
+        const isEmerald = i % 2 === 0;
+        const mat = new THREE.MeshStandardMaterial({
+          color: isEmerald ? 0x00ff99 : 0x059669,
+          emissive: isEmerald ? 0x00ffaa : 0x064e3b,
+          emissiveIntensity: isEmerald ? 0.85 : 0.45,
+          roughness: 0.25,
+          metalness: 0.7,
+          wireframe: i % 4 === 0
+        });
+
+        const ring = new THREE.Mesh(geo, mat);
+        ring.position.set(Math.sin(i * 0.3) * 0.5, Math.cos(i * 0.25) * 0.4, z);
+        ring.rotation.z = i * 0.22;
+        scene.add(ring);
+        tunnelRings.push(ring);
+      }
+    }
+
+    function buildAliceTreeRoots() {
+      // Giant twisted Alice-in-Wonderland tree roots lining the tunnel entrance
+      const rootMat = new THREE.MeshStandardMaterial({
+        color: 0x1b2e23,
+        emissive: 0x042f2e,
+        emissiveIntensity: 0.4,
+        roughness: 0.85
+      });
+
+      for (let i = 0; i < 16; i++) {
+        const angle = (i / 16) * Math.PI * 2;
+        const geo = new THREE.CylinderGeometry(0.15, 0.45, 22, 8);
+        const root = new THREE.Mesh(geo, rootMat);
+        root.position.set(Math.cos(angle) * 5.6, Math.sin(angle) * 5.6, -15 - (i % 5) * 8);
+        root.rotation.x = Math.PI / 2 + (Math.random() - 0.5) * 0.25;
+        root.rotation.z = angle;
+        scene.add(root);
+        treeRoots.push(root);
+      }
+    }
+
+    function buildApocalypticDebris() {
+      // Flying apocalyptic hazards (rusted metal shards, quantum rocks, broken clock gears)
+      const geometries = [
+        new THREE.OctahedronGeometry(0.48, 0),
+        new THREE.BoxGeometry(0.75, 0.22, 0.55),
+        new THREE.TetrahedronGeometry(0.55, 0),
+        new THREE.TorusGeometry(0.42, 0.1, 8, 16) // Broken time-travel clock ring
+      ];
+
+      for (let i = 0; i < 42; i++) {
+        const geo = geometries[i % geometries.length];
+        const isToxic = i % 3 === 0;
+        const mat = new THREE.MeshStandardMaterial({
+          color: isToxic ? 0x10b981 : 0x475569,
+          emissive: isToxic ? 0x059669 : 0x7f1d1d,
+          emissiveIntensity: isToxic ? 0.55 : 0.3,
+          metalness: 0.75,
+          roughness: 0.35
+        });
+
+        const mesh = new THREE.Mesh(geo, mat);
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 2.3 + Math.random() * 3.1;
+        mesh.position.set(
+          Math.cos(angle) * dist,
+          Math.sin(angle) * dist,
+          -Math.random() * 95
+        );
+        mesh.userData = {
+          rotX: (Math.random() - 0.5) * 0.05,
+          rotY: (Math.random() - 0.5) * 0.05,
+          orbitSpeed: (Math.random() - 0.5) * 0.015,
+          radius: dist,
+          angle: angle
+        };
+        scene.add(mesh);
+        debrisObjects.push(mesh);
+      }
+    }
+
+    function buildLodiShokoy() {
+      // Heroic 3D Space Dog + Aquatic Shokoy Creature ("Lodi Shokoy")
+      lodiGroup = new THREE.Group();
+      lodiGroup.position.set(0, -0.35, 1.5);
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0x00ffaa,
+        emissive: 0x059669,
+        emissiveIntensity: 0.65,
+        roughness: 0.25,
+        metalness: 0.35
+      });
+
+      const armorMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.5,
+        metalness: 0.8,
+        roughness: 0.2
+      });
+
+      // Streamlined Space-Dog Torso (Three.js r128 compatible capsule using Cylinder + Spheres)
+      const torsoGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.95, 20);
+      const torso = new THREE.Mesh(torsoGeo, bodyMat);
+      torso.rotation.x = Math.PI / 2;
+      lodiGroup.add(torso);
+
+      const capGeo = new THREE.SphereGeometry(0.42, 20, 16);
+      const frontCap = new THREE.Mesh(capGeo, bodyMat);
+      frontCap.position.set(0, 0, -0.475);
+      const backCap = new THREE.Mesh(capGeo, bodyMat);
+      backCap.position.set(0, 0, 0.475);
+      lodiGroup.add(frontCap, backCap);
+
+      // Space Chest Harness
+      const harnessGeo = new THREE.TorusGeometry(0.44, 0.07, 10, 24);
+      const harness = new THREE.Mesh(harnessGeo, armorMat);
+      harness.position.set(0, 0, -0.2);
+      lodiGroup.add(harness);
+
+      // Heroic Dog Head + Transparent Cosmic Bubble Helmet
+      const headGeo = new THREE.SphereGeometry(0.36, 20, 20);
+      const head = new THREE.Mesh(headGeo, bodyMat);
+      head.position.set(0, 0.22, -0.72);
+      lodiGroup.add(head);
+
+      // Snout
+      const snoutGeo = new THREE.CylinderGeometry(0.14, 0.2, 0.32, 14);
+      const snout = new THREE.Mesh(snoutGeo, bodyMat);
+      snout.rotation.x = Math.PI / 2;
+      snout.position.set(0, 0.16, -1.02);
+      lodiGroup.add(snout);
+
+      // Glowing Eyes
+      const eyeGeo = new THREE.SphereGeometry(0.06, 10, 10);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+      leftEye.position.set(-0.14, 0.28, -0.98);
+      const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+      rightEye.position.set(0.14, 0.28, -0.98);
+      lodiGroup.add(leftEye, rightEye);
+
+      // Transparent Space Visor Dome
+      const helmetGeo = new THREE.SphereGeometry(0.52, 24, 24);
+      const helmetMat = new THREE.MeshPhysicalMaterial({
+        color: 0x67e8f9,
+        transparent: true,
+        opacity: 0.28,
+        roughness: 0.05,
+        metalness: 0.1
+      });
+      const helmet = new THREE.Mesh(helmetGeo, helmetMat);
+      helmet.position.set(0, 0.22, -0.78);
+      lodiGroup.add(helmet);
+
+      // Aquatic Shokoy Dorsal Fin & Side Fins
+      const finMat = new THREE.MeshStandardMaterial({
+        color: 0x22d3ee,
+        emissive: 0x00ffaa,
+        emissiveIntensity: 0.85,
+        side: THREE.DoubleSide
+      });
+
+      const dorsalGeo = new THREE.ConeGeometry(0.22, 0.65, 4);
+      const dorsalFin = new THREE.Mesh(dorsalGeo, finMat);
+      dorsalFin.position.set(0, 0.52, -0.1);
+      dorsalFin.rotation.x = -0.45;
+      lodiGroup.add(dorsalFin);
+
+      const sideFinGeo = new THREE.BoxGeometry(0.65, 0.05, 0.28);
+      lodiFinLeft = new THREE.Mesh(sideFinGeo, finMat);
+      lodiFinLeft.position.set(-0.58, 0, -0.15);
+      lodiFinRight = new THREE.Mesh(sideFinGeo, finMat);
+      lodiFinRight.position.set(0.58, 0, -0.15);
+      lodiGroup.add(lodiFinLeft, lodiFinRight);
+
+      // Swimming Shokoy Mermaid/Dog Tail
+      const tailGeo = new THREE.ConeGeometry(0.28, 0.75, 6);
+      lodiTail = new THREE.Mesh(tailGeo, finMat);
+      lodiTail.position.set(0, 0.05, 0.85);
+      lodiTail.rotation.x = Math.PI / 2;
+      lodiGroup.add(lodiTail);
+
+      // Orbiting Cosmic Power Gems
+      lodiGemsGroup = new THREE.Group();
+      lodiGroup.add(lodiGemsGroup);
+      updateLodiGemsVisuals();
+
+      scene.add(lodiGroup);
+    }
+
+    function updateLodiGemsVisuals() {
+      if (!lodiGemsGroup) return;
+      while (lodiGemsGroup.children.length > 0) {
+        lodiGemsGroup.remove(lodiGemsGroup.children[0]);
+      }
+
+      const gemColors = [0x00ffaa, 0x38bdf8, 0xf472b6, 0xfacc15, 0xa855f7, 0xfb7185];
+      const count = Math.min(state.gemsCount, 12);
+
+      for (let i = 0; i < count; i++) {
+        const geo = new THREE.OctahedronGeometry(0.14, 0);
+        const mat = new THREE.MeshStandardMaterial({
+          color: gemColors[i % gemColors.length],
+          emissive: gemColors[i % gemColors.length],
+          emissiveIntensity: 1.2
+        });
+        const gem = new THREE.Mesh(geo, mat);
+        const angle = (i / count) * Math.PI * 2;
+        gem.position.set(Math.cos(angle) * 0.95, Math.sin(angle) * 0.75, 0);
+        lodiGemsGroup.add(gem);
+      }
+    }
+
+    function buildDrDoom() {
+      // Menacing Armored Sorcerer Dr. Doom pursuing Lodi Shokoy in the Quantum Tunnel
+      doomGroup = new THREE.Group();
+      doomGroup.position.set(0, 0.65, -13.5);
+
+      const cloakMat = new THREE.MeshStandardMaterial({
+        color: 0x064e3b,
+        emissive: 0x022c22,
+        emissiveIntensity: 0.55,
+        roughness: 0.75
+      });
+
+      const steelMat = new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        emissive: 0x334155,
+        emissiveIntensity: 0.35,
+        metalness: 0.92,
+        roughness: 0.2
+      });
+
+      // Flowing Emerald Cloak
+      const cloakGeo = new THREE.ConeGeometry(1.15, 2.7, 16);
+      const cloak = new THREE.Mesh(cloakGeo, cloakMat);
+      cloak.position.set(0, 0, 0);
+      doomGroup.add(cloak);
+
+      // Titanium Armored Chest
+      const chestGeo = new THREE.CylinderGeometry(0.55, 0.45, 1.25, 12);
+      const chest = new THREE.Mesh(chestGeo, steelMat);
+      chest.position.set(0, 0.35, 0.15);
+      doomGroup.add(chest);
+
+      // Hood & Iron Mask
+      const hoodGeo = new THREE.SphereGeometry(0.48, 16, 16);
+      const hood = new THREE.Mesh(hoodGeo, cloakMat);
+      hood.position.set(0, 1.18, 0.1);
+      doomGroup.add(hood);
+
+      const maskGeo = new THREE.BoxGeometry(0.44, 0.52, 0.38);
+      const mask = new THREE.Mesh(maskGeo, steelMat);
+      mask.position.set(0, 1.15, 0.28);
+      doomGroup.add(mask);
+
+      // Glowing Menacing Green Eyes
+      const doomEyeGeo = new THREE.BoxGeometry(0.11, 0.05, 0.05);
+      const doomEyeMat = new THREE.MeshBasicMaterial({ color: 0x00ff44 });
+      const dEyeL = new THREE.Mesh(doomEyeGeo, doomEyeMat);
+      dEyeL.position.set(-0.11, 1.22, 0.48);
+      const dEyeR = new THREE.Mesh(doomEyeGeo, doomEyeMat);
+      dEyeR.position.set(0.11, 1.22, 0.48);
+      doomGroup.add(dEyeL, dEyeR);
+
+      // Arcane Hands crackling with energy
+      const handOrbGeo = new THREE.SphereGeometry(0.24, 14, 14);
+      const handOrbMat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
+      doomLeftHand = new THREE.Mesh(handOrbGeo, handOrbMat);
+      doomLeftHand.position.set(-0.95, 0.55, 0.55);
+      doomRightHand = new THREE.Mesh(handOrbGeo, handOrbMat);
+      doomRightHand.position.set(0.95, 0.55, 0.55);
+      doomGroup.add(doomLeftHand, doomRightHand);
+
+      // Energy Beam Mesh (triggered when Dr. Doom uses one of his 10 powers)
+      const beamGeo = new THREE.CylinderGeometry(0.18, 0.45, 16, 12);
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: 0xff0055,
+        transparent: true,
+        opacity: 0.0
+      });
+      doomBeamMesh = new THREE.Mesh(beamGeo, beamMat);
+      doomBeamMesh.rotation.x = Math.PI / 2;
+      doomBeamMesh.position.set(0, 0.3, 8);
+      doomGroup.add(doomBeamMesh);
+
+      scene.add(doomGroup);
+    }
+
+    function buildExitPortal() {
+      // Radiant "Lagusan" Exit Portal at the end of the Quantum Tunnel
+      exitPortalGroup = new THREE.Group();
+      exitPortalGroup.position.set(0, 0, -68);
+
+      const torusGeo = new THREE.TorusGeometry(4.4, 0.35, 16, 48);
+      const torusMat = new THREE.MeshStandardMaterial({
+        color: 0x00ffaa,
+        emissive: 0x00e5ff,
+        emissiveIntensity: 1.4
+      });
+      portalTorus = new THREE.Mesh(torusGeo, torusMat);
+      exitPortalGroup.add(portalTorus);
+
+      const coreGeo = new THREE.CircleGeometry(4.1, 36);
+      const coreMat = new THREE.MeshBasicMaterial({
+        color: 0xa5f3fc,
+        transparent: true,
+        opacity: 0.55,
+        side: THREE.DoubleSide
+      });
+      portalCore = new THREE.Mesh(coreGeo, coreMat);
+      exitPortalGroup.add(portalCore);
+
+      scene.add(exitPortalGroup);
+    }
+
+    function onWindowResize() {
+      if (!camera || !renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. CORE GAMEPLAY LOOP & TYPING MECHANICS
+    // -------------------------------------------------------------------------
+    function pickNextPhrase() {
+      const deckIndex = Math.min(state.stage - 1, STAGE_PHRASES.length - 1);
+      const deck = STAGE_PHRASES[deckIndex];
+      let candidate = deck[Math.floor(Math.random() * deck.length)];
+      if (candidate === state.currentPhrase && deck.length > 1) {
+        candidate = deck[(deck.indexOf(candidate) + 1) % deck.length];
+      }
+      state.currentPhrase = candidate;
+      state.typedIndex = 0;
+      renderPhraseHTML();
+    }
+
+    function renderPhraseHTML() {
+      const phrase = state.currentPhrase;
+      let html = "";
+      for (let i = 0; i < phrase.length; i++) {
+        const ch = phrase[i] === " " ? "&nbsp;" : phrase[i];
+        if (i < state.typedIndex) {
+          html += `<span class="char-done">${ch}</span>`;
+        } else if (i === state.typedIndex) {
+          html += `<span class="char-current">${ch}</span>`;
+        } else {
+          html += `<span class="char-pending">${ch}</span>`;
+        }
+      }
+      dom.targetPhraseDisplay.innerHTML = html;
+    }
+
+    function updateHUD() {
+      const hpPct = Math.max(0, Math.min(100, (state.health / state.maxHealth) * 100));
+      dom.healthBarFill.style.width = `${hpPct}%`;
+      dom.healthText.textContent = `${state.health} / ${state.maxHealth}`;
+
+      if (state.health <= 3) {
+        dom.healthBarFill.className = "h-full rounded-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-400 transition-all duration-300";
+      } else {
+        dom.healthBarFill.className = "h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 transition-all duration-300";
+      }
+
+      dom.gemLevelText.textContent = state.gemLevel;
+      dom.gemsCountText.textContent = state.gemsCount;
+      dom.stageText.textContent = state.stage;
+      dom.wordsClearedText.textContent = state.wordsCleared;
+
+      const acc = state.totalKeystrokes === 0
+        ? 100
+        : Math.round((state.correctKeystrokes / state.totalKeystrokes) * 100);
+      dom.accuracyText.textContent = `${acc}%`;
+
+      const progressPct = Math.min(100, Math.round((state.stageWordsCleared / state.wordsPerStage) * 100));
+      state.portalProgress = progressPct;
+      dom.portalProgressText.textContent = `${progressPct}%`;
+      dom.portalProgressFill.style.width = `${progressPct}%`;
+    }
+
+    function formatLifetime(sec) {
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      const mStr = String(mins).padStart(2, "0");
+      const sStr = rem.toFixed(1).padStart(4, "0");
+      return `${mStr}:${sStr}`;
+    }
+
+    function handleTypedCharacter(rawChar) {
+      if (!state.isPlaying || state.isGameOver) return;
+      if (!rawChar || rawChar.length !== 1) return;
+
+      const char = rawChar.toUpperCase();
+      const expected = state.currentPhrase[state.typedIndex];
+      if (!expected) return;
+
+      state.totalKeystrokes++;
+
+      if (char === expected) {
+        // CORRECT KEYSTROKE!
+        state.correctKeystrokes++;
+        state.typedIndex++;
+        sound.playKeyClick();
+        renderPhraseHTML();
+
+        // Check if full phrase completed!
+        if (state.typedIndex >= state.currentPhrase.length) {
+          onPhraseCompleted();
+        }
+      } else {
+        // WRONG KEYSTROKE! -1 LIFE & DR. DOOM UNLEASHES 1 OF HIS 10 POWERS!
+        onTypingMistake(char, expected);
+      }
+
+      updateHUD();
+    }
+
+    function onPhraseCompleted() {
+      state.wordsCleared++;
+      state.stageWordsCleared++;
+      state.swimBoostTimer = 1.35;
+
+      // +1 Life Heal & Cosmic Gem Power Up!
+      if (state.health < state.maxHealth) {
+        state.health = Math.min(state.maxHealth, state.health + 1);
+      }
+      state.gemsCount++;
+      if (state.wordsCleared % 2 === 0) {
+        state.gemLevel++;
+      }
+      updateLodiGemsVisuals();
+
+      // Visual Green Heal Pulse
+      dom.healVignette.style.opacity = "1";
+      setTimeout(() => { dom.healVignette.style.opacity = "0"; }, 260);
+
+      sound.playSwimBoost();
+
+      // Check if Lodi Shokoy reached the Lagusan Exit Portal!
+      if (state.stageWordsCleared >= state.wordsPerStage) {
+        onReachLagusanPortal();
+      } else {
+        dom.statusHintText.textContent = "⚡ SWIM SURGE! +1 Life & Cosmic Gem Boost! Keep swimming!";
+        speakAI("Swim surge! Cosmic gems powered up!", "hero");
+        pickNextPhrase();
+      }
+    }
+
+    function onReachLagusanPortal() {
+      state.stage++;
+      state.stageWordsCleared = 0;
+      state.wordsPerStage = Math.min(8, 4 + state.stage);
+      state.maxHealth = Math.min(16, state.maxHealth + 1);
+      state.health = state.maxHealth; // Full restore upon entering Lagusan!
+
+      sound.playPortalLevelUp();
+      speakAI(`Lagusan portal cleared! Dr. Doom is trapped in Stage ${state.stage - 1}! Level up!`, "hero");
+
+      dom.doomAlertBox.style.opacity = "1";
+      dom.doomAlertBox.style.transform = "scale(1)";
+      dom.doomPowerTitle.textContent = `🌀 LAGUSAN PORTAL CLEARED — STAGE ${state.stage}!`;
+      dom.doomPowerDesc.textContent = "Naiwan at na-trap si Dr. Doom sa nakaraang portal! Mas lumakas ang Cosmic Gems ni Lodi Shokoy!";
+
+      setTimeout(() => {
+        dom.doomAlertBox.style.opacity = "0";
+        dom.doomAlertBox.style.transform = "scale(0.9)";
+      }, 3600);
+
+      pickNextPhrase();
+      updateHUD();
+    }
+
+    function onTypingMistake(typedChar, expectedChar) {
+      state.health = Math.max(0, state.health - 1);
+      state.hitFlashTimer = 0.65;
+
+      // Trigger one of Dr. Doom's 10 Super Ultimate Mechanism Powers
+      const power = DOOM_POWERS[Math.floor(Math.random() * DOOM_POWERS.length)];
+      doomAttackTimer = 1.1;
+      if (doomBeamMesh) {
+        doomBeamMesh.material.color.setHex(power.color);
+        doomBeamMesh.material.opacity = 0.85;
+      }
+
+      // Screen Shake & Red Damage Vignette
+      document.body.classList.remove("shake-active");
+      void document.body.offsetWidth;
+      document.body.classList.add("shake-active");
+
+      dom.damageVignette.style.opacity = "1";
+      setTimeout(() => { dom.damageVignette.style.opacity = "0"; }, 280);
+
+      // Show Doom Power Alert Banner
+      dom.doomAlertBox.style.opacity = "1";
+      dom.doomAlertBox.style.transform = "scale(1)";
+      dom.doomPowerTitle.textContent = power.name;
+      dom.doomPowerDesc.textContent = `${power.desc} (Typed "${typedChar}" instead of "${expectedChar}")`;
+
+      sound.playDoomHit();
+      speakAI(power.voice, "doom");
+
+      if (state.health <= 0) {
+        triggerGameOver(power);
+      }
+    }
+
+    function triggerGameOver(finalPower) {
+      state.isPlaying = false;
+      state.isGameOver = true;
+
+      dom.endBadge.textContent = "💀 GAME OVER — QUANTUM DOOM";
+      dom.endTitle.textContent = "NASAKOP NI DR. DOOM ANG MUNDO!";
+      dom.endStoryText.innerHTML = `
+        Naubos ang buhay ni <strong>Lodi Shokoy</strong> dahil sa <strong>${finalPower.name}</strong>! 
+        Nakatakas si Dr. Doom mula sa Quantum Portal at nagkalat ng nakamamatay na 
+        <span class="text-rose-400 font-bold">Gayumang Pampatay</span> sa buong mundo!
+      `;
+
+      dom.finalStage.textContent = state.stage;
+      dom.finalWords.textContent = state.wordsCleared;
+      dom.finalLifetime.textContent = formatLifetime(state.lifetimeSeconds);
+
+      dom.endModal.classList.remove("hidden");
+      speakAI("Game Over! Dr. Doom has conquered the world! Try again, Lodi Shokoy!", "doom");
+    }
+
+    function startNewGame() {
+      sound.init();
+      sound.startBGM();
+
+      state.isPlaying = true;
+      state.isGameOver = false;
+      state.health = 10;
+      state.maxHealth = 12;
+      state.stage = 1;
+      state.gemLevel = 1;
+      state.gemsCount = 1;
+      state.wordsCleared = 0;
+      state.stageWordsCleared = 0;
+      state.wordsPerStage = 5;
+      state.totalKeystrokes = 0;
+      state.correctKeystrokes = 0;
+      state.lifetimeSeconds = 0;
+      state.swimBoostTimer = 0.8;
+      state.lastTime = performance.now();
+
+      dom.storyModal.classList.add("hidden");
+      dom.endModal.classList.add("hidden");
+      dom.doomAlertBox.style.opacity = "0";
+
+      updateLodiGemsVisuals();
+      pickNextPhrase();
+      updateHUD();
+
+      dom.hiddenInput.value = "";
+      dom.hiddenInput.focus();
+
+      speakAI("Swim Lodi Shokoy! Escape Dr. Doom through the Quantum Portal! May the Force be with you!", "hero");
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. 3D ANIMATION LOOP (WINDOW ONLOAD)
+    // -------------------------------------------------------------------------
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+      state.lastTime = now;
+
+      if (state.isPlaying && !state.isGameOver) {
+        state.lifetimeSeconds += dt;
+        dom.lifetimeText.textContent = formatLifetime(state.lifetimeSeconds);
+      }
+
+      // Swim speed boosts dramatically when Lodi Shokoy completes a word
+      if (state.swimBoostTimer > 0) {
+        state.swimBoostTimer = Math.max(0, state.swimBoostTimer - dt);
+      }
+      const tunnelSpeed = (state.isPlaying ? 14 : 6) + state.swimBoostTimer * 28 + state.stage * 1.8;
+
+      // Animate Quantum Tunnel Rings
+      tunnelRings.forEach((ring, idx) => {
+        ring.position.z += tunnelSpeed * dt;
+        ring.rotation.z += dt * (idx % 2 === 0 ? 0.65 : -0.55);
+        if (ring.position.z > 12) {
+          ring.position.z -= 38 * 3.2;
+        }
+      });
+
+      // Animate Alice-in-Wonderland Tree Roots
+      treeRoots.forEach((root) => {
+        root.position.z += tunnelSpeed * 0.85 * dt;
+        if (root.position.z > 14) {
+          root.position.z -= 85;
+        }
+      });
+
+      // Animate Flying Apocalyptic Debris
+      debrisObjects.forEach((obj) => {
+        obj.position.z += tunnelSpeed * 1.15 * dt;
+        obj.rotation.x += obj.userData.rotX;
+        obj.rotation.y += obj.userData.rotY;
+        obj.userData.angle += obj.userData.orbitSpeed;
+        obj.position.x = Math.cos(obj.userData.angle) * obj.userData.radius;
+        obj.position.y = Math.sin(obj.userData.angle) * obj.userData.radius;
+
+        if (obj.position.z > 10) {
+          obj.position.z = -95 - Math.random() * 20;
+        }
+      });
+
+      // Animate Lodi Shokoy Swimming Motion
+      if (lodiGroup) {
+        const t = now * 0.006;
+        const boostFactor = 1 + state.swimBoostTimer * 1.8;
+
+        lodiGroup.position.y = -0.35 + Math.sin(t * 1.4) * 0.18;
+        lodiGroup.position.x = Math.cos(t * 0.9) * 0.25;
+        lodiGroup.position.z = 1.5 - state.swimBoostTimer * 1.1;
+        lodiGroup.rotation.z = Math.sin(t * 1.1) * 0.12;
+        lodiGroup.rotation.x = Math.cos(t * 1.4) * 0.08;
+
+        if (lodiTail) {
+          lodiTail.rotation.y = Math.sin(t * 3.2 * boostFactor) * 0.45;
+        }
+        if (lodiFinLeft && lodiFinRight) {
+          lodiFinLeft.rotation.z = Math.sin(t * 2.8 * boostFactor) * 0.4;
+          lodiFinRight.rotation.z = -Math.sin(t * 2.8 * boostFactor) * 0.4;
+        }
+        if (lodiGemsGroup) {
+          lodiGemsGroup.rotation.z += dt * (1.8 + state.gemLevel * 0.35);
+          lodiGemsGroup.rotation.y += dt * 1.2;
+        }
+      }
+
+      // Animate Dr. Doom Hovering & Attacking
+      if (doomGroup) {
+        const t = now * 0.0035;
+        // Dr. Doom gets closer when Lodi's health drops low!
+        const dangerClose = (state.maxHealth - state.health) * 0.65;
+        const targetZ = -16 + dangerClose + state.swimBoostTimer * 3.5;
+
+        doomGroup.position.z += (targetZ - doomGroup.position.z) * 0.06;
+        doomGroup.position.y = 0.75 + Math.sin(t * 1.5) * 0.35;
+        doomGroup.position.x = Math.sin(t * 1.1) * 0.85;
+
+        if (doomLeftHand && doomRightHand) {
+          const pulse = 1 + Math.sin(now * 0.015) * 0.25;
+          doomLeftHand.scale.setScalar(pulse);
+          doomRightHand.scale.setScalar(pulse);
+        }
+
+        if (doomAttackTimer > 0) {
+          doomAttackTimer = Math.max(0, doomAttackTimer - dt);
+          if (doomBeamMesh) {
+            doomBeamMesh.material.opacity = doomAttackTimer * 0.85;
+            doomBeamMesh.rotation.y += dt * 15;
+          }
+        }
+      }
+
+      // Animate Lagusan Exit Portal Distance based on Stage Progress
+      if (exitPortalGroup) {
+        const targetPortalZ = -75 + (state.portalProgress / 100) * 58;
+        exitPortalGroup.position.z += (targetPortalZ - exitPortalGroup.position.z) * 0.08;
+        portalTorus.rotation.z += dt * 1.4;
+      }
+
+      // Dynamic Camera FOV warp on Swim Surge
+      if (camera) {
+        const targetFov = 68 + state.swimBoostTimer * 12;
+        camera.fov += (targetFov - camera.fov) * 0.1;
+        camera.updateProjectionMatrix();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. EVENT LISTENERS (KEYBOARD, TOUCH, MODALS, AUDIO TOGGLES)
+    // -------------------------------------------------------------------------
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!dom.storyModal.classList.contains("hidden")) {
+        if (e.key === "Enter") startNewGame();
+        return;
+      }
+      if (!dom.endModal.classList.contains("hidden")) {
+        if (e.key === "Enter") startNewGame();
+        return;
+      }
+
+      if (e.key.length === 1) {
+        e.preventDefault();
+        handleTypedCharacter(e.key);
+      }
+    });
+
+    // Mobile virtual keyboard support via hidden input
+    dom.hiddenInput.addEventListener("input", (e) => {
+      const val = e.target.value;
+      if (val && val.length > 0) {
+        const lastChar = val[val.length - 1];
+        handleTypedCharacter(lastChar);
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("typing-console").addEventListener("click", () => {
+      dom.hiddenInput.focus();
+    });
+
+    document.getElementById("focus-keyboard-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      dom.hiddenInput.focus();
+    });
+
+    // Modal Buttons
+    document.getElementById("start-game-btn").addEventListener("click", startNewGame);
+    document.getElementById("restart-game-btn").addEventListener("click", startNewGame);
+
+    document.getElementById("open-lore-btn").addEventListener("click", () => {
+      dom.storyModal.classList.remove("hidden");
+    });
+
+    document.getElementById("close-story-x").addEventListener("click", () => {
+      if (!state.isPlaying && !state.isGameOver) {
+        startNewGame();
+      } else {
+        dom.storyModal.classList.add("hidden");
+        dom.hiddenInput.focus();
+      }
+    });
+
+    // Dismiss story modal when clicking outside the card
+    dom.storyModal.addEventListener("click", (e) => {
+      if (e.target === dom.storyModal) {
+        if (!state.isPlaying && !state.isGameOver) {
+          startNewGame();
+        } else {
+          dom.storyModal.classList.add("hidden");
+          dom.hiddenInput.focus();
+        }
+      }
+    });
+
+    // Audio Toggle Controls
+    dom.toggleMusicBtn.addEventListener("click", () => {
+      sound.init();
+      state.musicEnabled = !state.musicEnabled;
+      dom.musicIcon.textContent = state.musicEnabled ? "🎵" : "🔇";
+      if (state.musicEnabled) sound.startBGM();
+    });
+
+    dom.toggleVoiceBtn.addEventListener("click", () => {
+      state.voiceEnabled = !state.voiceEnabled;
+      dom.voiceIcon.textContent = state.voiceEnabled ? "🗣️" : "🤐";
+      if (!state.voiceEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    // Start Three.js Scene & Animation Loop on Window Load
+    window.onload = function () {
+      initThreeJS();
+      pickNextPhrase();
+      updateHUD();
+      animate();
+    };
+  </script>
+</body>
+</html>
